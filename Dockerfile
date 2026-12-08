@@ -5,16 +5,11 @@ RUN apk update && apk add --no-cache build-base gcc autoconf automake zlib-dev v
 
 WORKDIR /opt/app
 
-# Copy package.json first for cachin
 COPY package.json package-lock.json ./
-
 RUN npm install --legacy-peer-deps
 
-# Copy full project
 COPY . .
-
-# Build Strapi admin
-RUN yarn build
+RUN npm run build
 
 # Stage 2: Run
 FROM node:22-alpine
@@ -28,6 +23,6 @@ COPY --from=build /opt/app ./
 ENV NODE_ENV=production
 ENV PATH=/opt/app/node_modules/.bin:$PATH
 
-EXPOSE 1339
+EXPOSE 1337
 
-CMD ["yarn", "start"]
+CMD ["npm", "run", "start"]
